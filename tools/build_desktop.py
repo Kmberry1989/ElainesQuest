@@ -10,16 +10,17 @@ import urllib.request
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = '4.7-stable'
-TEMPLATE_VERSION = '4.7.stable.mono'
+VERSION = '4.7.2-stable'
+TEMPLATE_VERSION = '4.7.2.stable.mono'
 parser = argparse.ArgumentParser()
 parser.add_argument('platform', choices=['macos', 'windows'])
 parser.add_argument('--godot', help='Path to an already installed Godot 4.7 .NET editor')
+parser.add_argument('--build-dir', type=pathlib.Path, help='Output directory (defaults to the project build/ folder)')
 args = parser.parse_args()
-tools = ROOT / '.desktop-tools'
-build = ROOT / 'build'
-tools.mkdir(exist_ok=True)
-build.mkdir(exist_ok=True)
+tools = pathlib.Path.home() / 'Library' / 'Caches' / 'ElainesQuest' / 'desktop-tools'
+build = (args.build_dir or ROOT / 'build').expanduser().resolve()
+tools.mkdir(parents=True, exist_ok=True)
+build.mkdir(parents=True, exist_ok=True)
 log_file = build / f'build-{args.platform}.log'
 
 def run(command, timeout=1200):
@@ -78,8 +79,8 @@ if not required.exists():
     archive_path.unlink()
 
 version = subprocess.check_output([str(godot), '--version'], text=True).strip()
-if not version.startswith('4.7.stable.mono.'):
-    raise RuntimeError(f'Expected Godot 4.7 stable .NET, got {version}')
+if not version.startswith('4.7.2.stable.mono.'):
+    raise RuntimeError(f'Expected Godot 4.7.2 stable .NET, got {version}')
 
 run([sys.executable, 'tools/prepare_desktop_exports.py'])
 run(['dotnet', 'build', 'ElainesQuest.csproj', '-v:minimal'])

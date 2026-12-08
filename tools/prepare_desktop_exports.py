@@ -17,15 +17,24 @@ for path in (ROOT / 'Scripts').rglob('*'):
             # Script strings can also name future screenshot/output files.
             if (ROOT / resource.removeprefix('res://')).is_file():
                 resources.add(resource)
+# Several generated glTF assets use embedded WebP materials that Godot's
+# importer references as sibling files. Include those source textures explicitly
+# so resource-only exports retain the material dependencies.
+for resource in tuple(resources):
+    if resource.lower().endswith(('.glb', '.fbx', '.obj')):
+        model = ROOT / resource.removeprefix('res://')
+        for extension in ('*.webp', '*.png', '*.jpg', '*.jpeg'):
+            for sidecar_texture in model.parent.glob(extension):
+                resources.add('res://' + sidecar_texture.relative_to(ROOT).as_posix())
+
 resources.update({
-    'res://addons/terrain_3d/terrain.gdextension',
     'res://addons/sky_3d/src/Sky3D.gd',
     'res://addons/lens_effects/world_environment.gd',
     'res://addons/lens_effects/lens_flare_compositor_effect.gd',
 })
 # These runtime add-ons also use class_name, dynamic loads, shader includes, and
 # native libraries that are not all discoverable from a PackedScene dependency.
-for addon in ['terrain_3d', 'lovely_event', 'simplegrasstextured', 'sky_3d',
+for addon in ['lovely_event', 'simplegrasstextured', 'sky_3d',
               'lens_effects', 'advanced_radial_menu', 'extendable-scene-transitions']:
     for path in (ROOT / 'addons' / addon).rglob('*'):
         if path.is_file() and 'bin' not in path.relative_to(ROOT / 'addons' / addon).parts:
