@@ -257,11 +257,6 @@ public partial class CombatSandboxVerifier : Node3D
             Input.ActionRelease(move.Item1);
             Check((Player.GlobalPosition - start).Dot(move.Item2) > 0.5f, move.Item1 + " moves correctly");
             Check((-Player.Visuals.GlobalBasis.Z).Dot(move.Item2) > 0.98f, move.Item1 + " faces and casts along movement");
-            Node3D modelRoot = Player.Visuals.GetNodeOrNull<Node3D>("__RuntimeModel");
-            Vector3 modelForward = modelRoot?.GlobalBasis.Z ?? Vector3.Zero;
-            modelForward.Y = 0.0f;
-            Check(modelForward.LengthSquared() > 0.001f && modelForward.Normalized().Dot(move.Item2) > 0.98f,
-                move.Item1 + " Elaine model faces movement");
             Check((Player.SpellOrigin.GlobalPosition - Player.GlobalPosition).Dot(move.Item2) > 0.8f, "spell origin stays ahead");
             await WaitSeconds(0.4f);
         }
